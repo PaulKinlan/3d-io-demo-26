@@ -1,22 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Celebration</title>
     <style>
-        body, html {
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+SC:wght@500;700;800&display=swap');
+
+        body,
+        html {
             margin: 0;
             padding: 0;
             width: 100%;
             height: 100%;
             overflow: hidden;
             background-color: #0c1118;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Noto Sans SC", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
+
         canvas {
             display: block;
         }
+
         .message-box {
             position: absolute;
             top: 50%;
@@ -25,15 +31,19 @@
             text-align: center;
             pointer-events: none;
             z-index: 10;
+            width: 90%;
+            max-width: 800px;
         }
+
         .title {
             color: white;
-            font-size: 52px;
+            font-size: 56px;
             font-weight: 800;
             text-shadow: 0 0 25px rgba(255, 255, 255, 0.6);
             margin-bottom: 16px;
             animation: popIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
+
         .subtitle {
             color: #80ffd9;
             font-size: 34px;
@@ -42,7 +52,9 @@
             opacity: 0;
             margin-bottom: 12px;
             animation: fadeIn 1.5s ease-out 2.5s forwards;
+            line-height: 1.3;
         }
+
         .tagline {
             color: #e6f8ff;
             font-size: 26px;
@@ -50,25 +62,81 @@
             text-shadow: 0 0 12px rgba(230, 248, 255, 0.3);
             opacity: 0;
             animation: fadeIn 1.5s ease-out 5.0s forwards;
+            line-height: 1.3;
         }
+
         @keyframes popIn {
-            0% { transform: scale(0.8); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
         }
+
         @keyframes fadeIn {
-            0% { opacity: 0; transform: translateY(15px); }
-            100% { opacity: 1; transform: translateY(0); }
+            0% {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
     </style>
 </head>
+
 <body>
     <div class="message-box">
-        <div class="title">Woohoo! 🎉</div>
-        <div class="subtitle">The web is a first-class citizen</div>
-        <div class="tagline">for users, agents and developers.</div>
+        <div class="title" id="title">Woohoo! 🎉</div>
+        <div class="subtitle" id="subtitle">The web is a first-class citizen</div>
+        <div class="tagline" id="tagline">for users, agents and developers.</div>
     </div>
     <canvas id="canvas"></canvas>
     <script>
+        function isShanghaiMode() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('mode') === 'shanghai' || params.get('lang') === 'zh' || params.get('shanghai') === 'true') {
+                return true;
+            }
+            try {
+                if (window.parent && window.parent !== window && window.parent.isShanghaiVersion) {
+                    return true;
+                }
+            } catch (e) { }
+            return false;
+        }
+
+        function updateContent() {
+            const shanghai = isShanghaiMode();
+            const titleEl = document.getElementById('title');
+            const subtitleEl = document.getElementById('subtitle');
+            const taglineEl = document.getElementById('tagline');
+            if (shanghai) {
+                document.documentElement.lang = 'zh-Hans';
+                titleEl.textContent = '谢谢！🎉';
+                subtitleEl.textContent = 'Web 的未来，由此开启';
+                taglineEl.textContent = '赋能用户 · 智能体 · 开发者';
+            } else {
+                document.documentElement.lang = 'en';
+                titleEl.textContent = 'Woohoo! 🎉';
+                subtitleEl.textContent = 'The web is a first-class citizen';
+                taglineEl.textContent = 'for users, agents and developers.';
+            }
+        }
+
+        updateContent();
+
+        window.addEventListener('message', (e) => {
+            if (e.data && (e.data.type === 'themeChange' || e.data.type === 'setMode')) {
+                updateContent();
+            }
+        });
         const canvas = document.getElementById('canvas');
         const ctx = canvas.getContext('2d');
         let width = canvas.width = window.innerWidth;
@@ -114,10 +182,10 @@
                 ctx.rotate(this.rotation * Math.PI / 180);
                 ctx.fillStyle = this.color;
                 if (this.type === 'rect') {
-                    ctx.fillRect(-this.size/2, -this.size/2, this.size, this.size);
+                    ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
                 } else {
                     ctx.beginPath();
-                    ctx.arc(0, 0, this.size/2, 0, Math.PI * 2);
+                    ctx.arc(0, 0, this.size / 2, 0, Math.PI * 2);
                     ctx.fill();
                 }
                 ctx.restore();
@@ -185,7 +253,7 @@
             }
         }
 
-        const confetti = Array.from({length: 150}, () => new Confetti());
+        const confetti = Array.from({ length: 150 }, () => new Confetti());
 
         let frameCount = 0;
         function loop() {
@@ -228,4 +296,5 @@
         loop();
     </script>
 </body>
+
 </html>

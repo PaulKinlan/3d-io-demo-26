@@ -714,8 +714,11 @@ window.addEventListener('keydown', (e) => {
   if (e.key.toLowerCase() === 'x') {
     const iframe = document.querySelector('.monitor-html-frame');
     if (iframe) {
-      iframe.src = '/demos/celebration/index.html';
+      const url = window.isShanghaiVersion ? '/demos/celebration/index.html?mode=shanghai' : '/demos/celebration/index.html';
+      iframe.src = url;
       iframe.focus();
+      previousMonitorUrl = url;
+      resetInactivityTimer();
     }
   }
 
@@ -1371,6 +1374,14 @@ const toggleShanghaiVersion = () => {
     if (bedPillow) {
       bedPillow.material = new THREE.MeshLambertMaterial({ color: '#e8d8c8' });
     }
+  }
+
+  const iframe = document.querySelector('.monitor-html-frame');
+  if (iframe && iframe.contentWindow) {
+    iframe.contentWindow.postMessage({
+      type: 'themeChange',
+      isShanghaiVersion: window.isShanghaiVersion
+    }, '*');
   }
 };
 
