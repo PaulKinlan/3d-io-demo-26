@@ -20,7 +20,7 @@ function loadSlides() {
     
     const deck = document.getElementById('deck');
     
-    rawSlides.forEach((rawSlide, index) => {
+    rawSlides.forEach((rawSlide) => {
       const slideText = rawSlide.trim();
       if (!slideText) return;
       

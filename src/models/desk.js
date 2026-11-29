@@ -6,7 +6,6 @@ export const buildDesk = ({
   scene,
   htmlSubtree,
   monitorState,
-  animatedMaterials,
   activityLights,
   networkLights,
   registerFocusTarget,

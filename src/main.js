@@ -164,10 +164,7 @@ const spinningGroups = new Set();
 const frameCallbacks = [];
 const registerFrameUpdate = (fn) => { frameCallbacks.push(fn); };
 const tempBox = new THREE.Box3();
-const tempCenter = new THREE.Vector3();
 const tempSize = new THREE.Vector3();
-const tempDirection = new THREE.Vector3();
-const tempPosition = new THREE.Vector3();
 const focusLift = new THREE.Vector3(0, 0.08, 0);
 const frustumSize = 24;
 
@@ -491,7 +488,31 @@ const addMesh = (geometry, material, options = {}) => {
   return mesh;
 };
 
+let fallbackCanvas = null;
+let fallbackContext = null;
+
+const ensureFallbackContext = () => {
+  if (!fallbackCanvas) {
+    fallbackCanvas = document.createElement('canvas');
+    fallbackCanvas.width = monitorViewport.width;
+    fallbackCanvas.height = monitorViewport.height;
+    fallbackContext = fallbackCanvas.getContext('2d');
+  }
+  if (fallbackCanvas && !(monitorState.texture instanceof THREE.CanvasTexture)) {
+    const texture = new THREE.CanvasTexture(fallbackCanvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    monitorState.texture = texture;
+    if (monitorState.material) {
+      monitorState.material.map = texture;
+      monitorState.material.emissiveMap = texture;
+      monitorState.material.needsUpdate = true;
+    }
+  }
+  return fallbackContext;
+};
+
 const drawMonitorFallback = () => {
+  const htmlContext = ensureFallbackContext();
   if (!htmlContext) {
     return;
   }
