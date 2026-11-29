@@ -4,12 +4,19 @@
   "license": "Apache-2.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "dev": "node server.js",
-    "build": "vite build",
-    "preview": "vite preview",
+    "build": "vite build && node scripts/split-large-assets.js dist",
+    "preview": "wrangler dev --compatibility-date 2026-11-11",
+    "start": "npm run build && npm run preview",
+    "deploy": "npm run build && wrangler deploy",
+    "deploy:dry-run": "npm run build && wrangler deploy --dry-run",
     "lint": "eslint .",
-    "typecheck": "deno check --frozen serve.ts",
+    "cf-typegen": "wrangler types",
+    "typecheck": "wrangler types && tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
     "bake:textures": "node scripts/bake.js"
   },
@@ -23,7 +30,9 @@
     "@eslint/js": "^9.39.0",
     "eslint": "^9.39.0",
     "globals": "^16.4.0",
+    "typescript": "^5.9.3",
     "unplugin-typegpu": "^0.11.3",
-    "vite": "^8.3.6"
+    "vite": "^8.3.6",
+    "wrangler": "^4.158.0"
   }
 }

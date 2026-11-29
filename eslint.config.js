@@ -3,7 +3,7 @@ import globals from 'globals';
 
 export default [
   {
-    ignores: ['dist/**', 'node_modules/**', 'vendor/**'],
+    ignores: ['dist/**', 'node_modules/**', 'vendor/**', '.wrangler/**'],
   },
   js.configs.recommended,
   {

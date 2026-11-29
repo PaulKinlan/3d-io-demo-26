@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "3d-io-demo-26",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-29",
+  "workers_dev": true,
+  "assets": {
+    // The Vite build output. `npm run build` also splits any file over the
+    // 25 MiB per-asset limit into parts (scripts/split-large-assets.js).
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Static files are served without running the Worker. These routes are the
+    // exception: they exist as files in dist/ (or share a prefix with one) but
+    // must be answered by the streaming / fetch-backed handlers in
+    // worker/index.ts. Requests that match no asset reach the Worker anyway.
+    "run_worker_first": [
+      "/demos/patching-clock/",
+      "/demos/patching-clock/index.html",
+      "/demos/patching-user-data/",
+      "/demos/patching-user-data/index.html",
+      "/demos/islands-html/rss",
+      "/demos/islands-html/github",
+      "/demos/islands-html/projects"
+    ]
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true
+    },
+    "traces": {
+      "enabled": true
+    }
+  }
+}
