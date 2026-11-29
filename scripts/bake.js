@@ -1,14 +1,42 @@
 import http from 'node:http';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { exec } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { createServer as createViteServer } from 'vite';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 
+// Flags every automated Chrome launch must carry:
+// - an isolated, throwaway profile, so the user's real profile is never opened;
+// - --use-mock-keychain / --password-store=basic, so macOS never prompts for the
+//   login keychain password;
+// - --mute-audio, so nothing plays out loud.
+export function chromeArgs(profileDir, url) {
+  return [
+    '--headless',
+    '--disable-gpu',
+    '--mute-audio',
+    '--use-mock-keychain',
+    '--password-store=basic',
+    '--no-first-run',
+    '--no-default-browser-check',
+    `--user-data-dir=${profileDir}`,
+    url,
+  ];
+}
+
 async function bake() {
+  let chrome;
+  let profileDir;
+  const stopChrome = () => {
+    chrome?.kill();
+    if (profileDir) fs.rmSync(profileDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  };
+  process.on('exit', stopChrome);
+
   const vite = await createViteServer({
     root: rootDir,
     server: { port: 5199 },
@@ -63,15 +91,16 @@ async function bake() {
   receiver.listen(5200, () => {
     console.log('Receiver listening on port 5200');
     // Launch headless chrome to open http://localhost:5199/scripts/bake.html
-    const chromePath = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+    const chromePath = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
     const url = 'http://localhost:5199/scripts/bake.html';
-    const cmd = `"${chromePath}" --headless --disable-gpu "${url}"`;
-    exec(cmd, (err) => {
-      if (err) {
-        console.error('Chrome exec error:', err);
-      }
+    profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bake-textures-chrome-'));
+    chrome = spawn(chromePath, chromeArgs(profileDir, url), { stdio: 'ignore' });
+    chrome.on('error', (err) => {
+      console.error('Chrome launch error:', err);
     });
   });
 }
 
-bake().catch(console.error);
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  bake().catch(console.error);
+}
