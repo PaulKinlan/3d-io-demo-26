@@ -6,6 +6,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import { browserChrome } from '../demos/_frame/wrap.js';
+import { chromeArgs } from '../scripts/bake.js';
 import { handleIslandsShell } from '../demos/islands-html/shell.js';
 import viteConfig from '../vite.config.js';
 
@@ -142,4 +143,20 @@ test('vite production build emits root index and chrome-wrapped demo pages', asy
   } finally {
     rmSync(outDir, { recursive: true, force: true });
   }
+});
+
+test('texture baking launches Chrome muted, with a mock keychain and an isolated profile', () => {
+  const args = chromeArgs('/tmp/profile-dir', 'http://localhost:5199/scripts/bake.html');
+
+  for (const flag of ['--mute-audio', '--use-mock-keychain', '--password-store=basic', '--headless']) {
+    assert.ok(args.includes(flag), `missing ${flag}`);
+  }
+  assert.ok(args.includes('--user-data-dir=/tmp/profile-dir'), 'uses the throwaway profile it is given');
+  assert.equal(args.at(-1), 'http://localhost:5199/scripts/bake.html');
+
+  // No other launch path may bypass chromeArgs().
+  const source = readFileSync(path.join(ROOT, 'scripts', 'bake.js'), 'utf8');
+  assert.equal(source.match(/\bspawn\(/g)?.length, 1);
+  assert.match(source, /spawn\(chromePath, chromeArgs\(profileDir, url\)/);
+  assert.doesNotMatch(source, /\bexec(File|Sync)?\(/);
 });
