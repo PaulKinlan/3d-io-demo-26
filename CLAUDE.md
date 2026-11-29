@@ -1,12 +1,31 @@
 # Childhood Bedroom 3D Demo
 
-Interactive Three.js scene of a childhood bedroom with isometric camera, procedural geometry, and warm lighting. Built with Vite v7.
+Interactive Three.js scene of a childhood bedroom with isometric camera, procedural geometry, and warm lighting. Built with Vite v8, hosted on Cloudflare Workers.
 
 ## Commands
 
-- `npm run dev` -- start Vite dev server
-- `npm run build` -- production build to `dist/`
+- `npm run dev` -- start the Node + Vite dev server (`server.js`)
+- `npm run build` -- production build to `dist/` (also splits files > 25 MiB, see Deployment)
+- `npm run preview` -- serve `dist/` through the real Worker locally (`wrangler dev`)
 - `npm run lint` -- ESLint
+- `npm run typecheck` -- `wrangler types` + `tsc --noEmit` for `worker/`
+- `npm test` -- Node test suite
+- `npm run deploy:dry-run` -- build + `wrangler deploy --dry-run` (no upload)
+
+## Deployment
+
+Hosted on Cloudflare Workers Static Assets (`wrangler.jsonc`). There is no Deno
+anymore: `serve.ts` became `worker/index.ts`.
+
+- `dist/` is served as static assets; the Worker only runs for the routes in
+  `assets.run_worker_first` and for requests that match no asset.
+- The dynamic demo routes exist twice: `demos/*/handler.js` etc. for the Node dev
+  server, and `worker/index.ts` for production. Change both together.
+- Cloudflare rejects single assets over 25 MiB. `scripts/split-large-assets.js`
+  (run by `npm run build`) splits such files in `dist/` into byte-exact parts
+  under `dist/_large-assets/`; the Worker reassembles them at the original URL
+  with Range support. Never "fix" the limit by re-encoding or deleting media.
+- Only run `npm run deploy` when explicitly asked to publish.
 
 ## Architecture
 

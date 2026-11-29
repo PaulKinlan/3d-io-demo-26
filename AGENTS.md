@@ -35,6 +35,8 @@ Generated images go into `public/textures/`. Procedural generators in `src/textu
 ## Local development & debugging
 
 - Dev server: `npm run dev` → **http://localhost:5173**.
+- Production-like preview: `npm run build && npm run preview` runs the real Cloudflare Worker (`worker/index.ts`) over `dist/` with `wrangler dev`. Use this, not `vite preview`: files over Cloudflare's 25 MiB asset limit are split at build time (`scripts/split-large-assets.js`) and only the Worker can serve them. Validate deploy config with `npm run deploy:dry-run`; only run `npm run deploy` when explicitly asked.
+- The dynamic demo routes (`patching-clock`, `patching-user-data`, `islands-html/{rss,github,projects}`) are implemented twice — `demos/*/` handlers for the dev server and `worker/index.ts` for production. Keep them in sync.
 - **Service worker gotcha**: a demo (`demos/site-generator`) registers a service worker that can intercept `http://localhost:5173/` and serve a cached *offline* page (a `<div class="offline-resources">` page, or a `neterror`). If the app won't load, unregister all SWs and clear caches for the origin, then hard-reload:
   ```js
   for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister();
