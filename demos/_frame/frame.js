@@ -86,7 +86,7 @@
         evt.forwarded = true;
         window.parent.dispatchEvent(evt);
       }
-    } catch (err) {
+    } catch {
       // Ignore cross-origin issues
     }
   });

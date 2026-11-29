@@ -66,7 +66,7 @@ async function bake() {
     const chromePath = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
     const url = 'http://localhost:5199/scripts/bake.html';
     const cmd = `"${chromePath}" --headless --disable-gpu "${url}"`;
-    exec(cmd, (err, stdout, stderr) => {
+    exec(cmd, (err) => {
       if (err) {
         console.error('Chrome exec error:', err);
       }

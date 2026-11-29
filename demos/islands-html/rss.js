@@ -56,7 +56,7 @@ export function handleRSSRequest(req, res) {
 
     res.write(html);
     res.end();
-  }).catch(err => {
+  }).catch(() => {
     res.write('<div class="island-content">Error loading feeds</div>');
     res.end();
   });
