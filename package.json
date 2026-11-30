@@ -21,18 +21,18 @@
     "bake:textures": "node scripts/bake.js"
   },
   "dependencies": {
-    "@typegpu/sdf": "^0.11.1",
-    "marked": "^18.0.5",
-    "typegpu": "^0.11.3",
+    "@typegpu/sdf": "^0.12.2",
+    "marked": "^18.3.0",
+    "typegpu": "^0.12.12",
     "wgpu-matrix": "^3.4.2"
   },
   "devDependencies": {
-    "@eslint/js": "^9.39.0",
-    "eslint": "^9.39.0",
-    "globals": "^16.4.0",
-    "typescript": "^5.9.3",
-    "unplugin-typegpu": "^0.11.3",
-    "vite": "^8.3.6",
-    "wrangler": "^4.158.0"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.15.0",
+    "globals": "^17.14.0",
+    "typescript": "^7.0.2",
+    "unplugin-typegpu": "^0.12.9",
+    "vite": "^8.4.0",
+    "wrangler": "^4.168.0"
   }
 }
