@@ -17,11 +17,11 @@ An interactive, fully procedural 3D scene of a childhood bedroom rendered with T
 - [Three.js](https://threejs.org/) (experimental dev build, vendored in `vendor/three/`)
 - [Vite](https://vitejs.dev/) v8 (dev server and build)
 - [Cloudflare Workers](https://developers.cloudflare.com/workers/) with Static Assets (hosting)
-- ESLint v9, TypeScript (type-checks the Worker)
+- ESLint v10, TypeScript (type-checks the Worker)
 
 ## Getting started
 
-Requires Node.js 22.18 or newer.
+Requires Node.js 22.19 or newer.
 
 ```bash
 npm install
