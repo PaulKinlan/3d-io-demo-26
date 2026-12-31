@@ -15,7 +15,7 @@ export function handleGithubRequest(req, res) {
       const count = Math.min(events.length, 3);
       for (let i = 0; i < count; i++) {
         const event = events[i];
-        let description = '';
+        let description;
 
         if (event.type === 'PushEvent') {
           description = `Pushed to <code>${event.repo.name}</code>`;

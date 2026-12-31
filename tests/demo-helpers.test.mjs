@@ -113,7 +113,7 @@ test('all static texture files referenced in src/textures/index.js exist in publ
 test('vite production build emits root index and chrome-wrapped demo pages', async () => {
   const outDir = mkdtempSync(path.join(tmpdir(), '3d-io-demo-26-build-'));
   try {
-    await build({
+    const { output } = await build({
       root: ROOT,
       logLevel: 'silent',
       build: {
@@ -121,6 +121,17 @@ test('vite production build emits root index and chrome-wrapped demo pages', asy
         emptyOutDir: true,
       },
     });
+
+    // Jelly loads its shaders dynamically, so check the emitted chunks, not just its HTML.
+    const jelly = output
+      .filter((chunk) => chunk.type === 'chunk' && chunk.moduleIds.some((id) => id.includes('/demos/jelly/')))
+      .map((chunk) => chunk.code)
+      .join('\n');
+    assert.ok(/@compute\s+@workgroup_size\(8,\s*8\)/.test(jelly));
+    assert.ok(/@fragment\s+fn\s/.test(jelly));
+    assert.ok(/textureSampleLevel\(bezierTexture,/.test(jelly));
+    // The WGSL above is literal; only the TypeGPU transform serializes slider locals as strings.
+    assert.ok(/["'`]closestSegment["'`]/.test(jelly), 'missing TypeGPU slider metadata');
 
     const builtIndex = readFileSync(path.join(outDir, 'index.html'), 'utf8');
     assert.doesNotMatch(builtIndex, /id="browser-chrome"/);
