@@ -130,6 +130,8 @@ test('vite production build emits root index and chrome-wrapped demo pages', asy
     assert.ok(/@compute\s+@workgroup_size\(8,\s*8\)/.test(jelly));
     assert.ok(/@fragment\s+fn\s/.test(jelly));
     assert.ok(/textureSampleLevel\(bezierTexture,/.test(jelly));
+    // The WGSL above is literal; only the TypeGPU transform serializes slider locals as strings.
+    assert.ok(/["'`]closestSegment["'`]/.test(jelly), 'missing TypeGPU slider metadata');
 
     const builtIndex = readFileSync(path.join(outDir, 'index.html'), 'utf8');
     assert.doesNotMatch(builtIndex, /id="browser-chrome"/);
